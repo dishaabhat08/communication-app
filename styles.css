@@ -214,3 +214,55 @@ summary { cursor: pointer; font-weight: 750; padding: 8px 0; }
     #nav button { font-size: 10px; }
     .calendar-toolbar button { padding: 7px; }
 }
+
+/* 8. Simplified home, settings and history */
+.dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 850px;
+    margin-inline: auto;
+}
+.dashboard > * { grid-column: 1 / -1; }
+.dashboard .page-title { margin: 2px 0 0; }
+.quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.quick-action { min-height: 155px; padding: 20px; gap: 9px; }
+.quick-action strong { font-size: 17px; line-height: 1.3; }
+.quick-action small { font-size: 13px; line-height: 1.4; }
+.quick-icon { width: 46px; height: 46px; }
+.quick-icon svg { width: 26px; height: 26px; }
+.quick-action.featured-action { background: #306bb7; color: #fff; border-color: #306bb7; }
+.quick-action.featured-action small { color: #edf4ff; }
+.quick-action.featured-action .quick-icon { background: #ffffff25; color: #fff; }
+#settingsToggle { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+#settingsToggle svg { width: 20px; height: 20px; }
+.settings-panel { margin-bottom: 18px; }
+.settings-name { margin-top: 16px; max-width: 420px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.text-button { background: transparent; color: var(--blue); font-size: 13px; padding: 6px; }
+.upcoming-panel .careRow { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; margin: 0; padding: 10px 0; }
+.upcoming-panel .careRow:last-child { border-bottom: 0; }
+.overdue-note { margin-top: 12px; color: var(--warning); }
+.compact-panel > summary, .event-panel > summary, .filter-panel > summary { padding: 0; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+summary::-webkit-details-marker { display: none; }
+.compact-panel > summary::after, .event-panel > summary::after, .filter-panel > summary::after { content: '⌄'; color: var(--blue); font-size: 22px; line-height: 1; }
+.compact-panel[open] > summary::after, .event-panel[open] > summary::after, .filter-panel[open] > summary::after { content: '⌃'; }
+.compact-panel[open] > summary, .event-panel[open] > summary, .filter-panel[open] > summary { margin-bottom: 14px; }
+.has-error > summary { color: var(--warning); }
+.has-error > summary::before { content: '⚠'; }
+.dashboard .sync-status { text-align: center; }
+#eventStatus:empty, #historyStatus:empty, #planStatus:empty { display: none; }
+#eventStatus { padding-inline: 6px; }
+.date-jump { margin-bottom: 0; }
+.date-jump input { max-width: 240px; }
+.history-panel .filter-panel { background: var(--background); box-shadow: none; padding: 10px 12px; margin: 12px 0; }
+.filter-panel > summary { font-size: 13px; }
+.filter-panel label { margin-top: 10px; }
+.filter-summary { font-size: 12px; color: var(--blue); overflow-wrap: anywhere; }
+.field-help { margin: 0 0 14px; line-height: 1.5; }
+#eventPanel, #calendarPanel, #planEditor { scroll-margin-top: 16px; }
+@media (max-width: 680px) {
+    .quick-grid { gap: 10px; }
+    .quick-action { min-height: 145px; padding: 14px; }
+    .quick-action strong { font-size: 15px; }
+    .quick-action small { font-size: 12px; }
+    #settingsToggle { font-size: 12px; padding: 9px; }
+}

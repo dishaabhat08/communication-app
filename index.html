@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
  <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
   <title>
    Care Companion
   </title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-  <link href="styles.css?v=2" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="styles.css?v=3" rel="stylesheet">
  </head>
  <body>
   <section class="login-card" id="gate">
@@ -21,19 +21,19 @@
     Sign in to your private family care space.
    </p>
    <form id="login">
-    <input aria-label="Family password" autocomplete="current-password" id="password" placeholder="Family password" required="" type="password"/>
-    <button class="primary" disabled="" id="unlock">
+    <input aria-label="Family password" autocomplete="current-password" id="password" placeholder="Family password" required type="password">
+    <button class="primary" disabled id="unlock">
      Open communication app
     </button>
    </form>
    <p id="gateStatus" role="status">
-    Connecting…
+    Connecting&hellip;
    </p>
    <button id="offline" type="button">
     Use alphabet without signing in
    </button>
   </section>
-  <main hidden="" id="appBody">
+  <main hidden id="appBody">
    <header class="app-header">
     <div>
      <span class="eyebrow">
@@ -45,54 +45,70 @@
      <p id="todayLabel">
      </p>
     </div>
-    <button aria-label="Switch color theme" id="themeToggle" type="button">
-     ◐ Theme
+    <button aria-controls="settingsPanel" aria-expanded="false" id="settingsToggle" type="button">
+     <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+      <circle cx="12" cy="12" r="3">
+      </circle>
+      <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2">
+      </path>
+     </svg>
+     Settings
     </button>
    </header>
-   <section class="dashboard page" data-tab="Home">
-    <h2 class="page-title">
-     At a glance
-    </h2>
-    <p class="sync-status" id="careSync" role="status">
-     Sign in for shared care records.
-    </p>
-    <div class="error-notice" hidden="" id="careError" role="status">
-    </div>
-    <label class="profile-field">
-     Your name
-     <input id="careName" maxlength="80" placeholder="Name on this device"/>
-    </label>
-    <div class="hero">
-     <span aria-hidden="true" class="hero-icon">
-      ◷
-     </span>
-     <h2 class="eyebrow">
-      Next scheduled activity
+   <section class="panel settings-panel" hidden id="settingsPanel">
+    <div class="section-heading">
+     <h2>
+      Settings
      </h2>
-     <div class="next-care" id="nextCare">
-     </div>
-     <button class="primary" data-go="Schedule">
-      View schedule
+     <button aria-label="Close settings" id="settingsClose" type="button">
+      Close
      </button>
     </div>
-    <h2>
-     Quick actions
+    <p>
+     Your name is saved on this device and used when logging events.
+    </p>
+    <label class="settings-name">
+     Your name
+     <input id="careName" maxlength="80" placeholder="Name on this device">
+    </label>
+    <div class="row">
+     <button id="themeToggle" type="button">
+      Switch theme
+     </button>
+     <button hidden id="logout" type="button">
+      Sign out
+     </button>
+    </div>
+   </section>
+   <section class="dashboard page" data-tab="Home">
+    <h2 class="page-title">
+     What would you like to do?
     </h2>
     <div class="quick-grid">
-     <button class="quick-action" data-go="Communicate" type="button">
+     <button class="quick-action featured-action" data-go="Communicate" type="button">
       <span aria-hidden="true" class="quick-icon">
-       Aa
+       <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
+        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4A8.5 8.5 0 1 1 21 11.5Z">
+        </path>
+        <path d="M8 11h8M8 15h5">
+        </path>
+       </svg>
       </span>
       <strong>
        Communicate
       </strong>
       <small>
-       Alphabet &amp; needs
+       Alphabet & needs
       </small>
      </button>
-     <button class="quick-action" data-go="Activity log" type="button">
+     <button class="quick-action" data-go="Activity log" data-open="eventPanel" type="button">
       <span aria-hidden="true" class="quick-icon">
-       +
+       <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
+        <circle cx="12" cy="12" r="9">
+        </circle>
+        <path d="M12 8v8m-4-4h8">
+        </path>
+       </svg>
       </span>
       <strong>
        Log an event
@@ -103,7 +119,12 @@
      </button>
      <button class="quick-action" data-go="Schedule" type="button">
       <span aria-hidden="true" class="quick-icon">
-       ▦
+       <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
+        <rect height="16" rx="2" width="18" x="3" y="5">
+        </rect>
+        <path d="M7 3v4m10-4v4M3 10h18">
+        </path>
+       </svg>
       </span>
       <strong>
        Daily schedule
@@ -112,9 +133,12 @@
        View planned care
       </small>
      </button>
-     <button class="quick-action" data-go="Activity log" data-scroll="calendar" type="button">
+     <button class="quick-action" data-go="Activity log" data-scroll="calendarPanel" type="button">
       <span aria-hidden="true" class="quick-icon">
-       ↶
+       <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
+        <path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7m2-4v5l3 2">
+        </path>
+       </svg>
       </span>
       <strong>
        Activity history
@@ -124,52 +148,62 @@
       </small>
      </button>
     </div>
-    <div class="panel">
-     <h2>
+    <section class="panel upcoming-panel">
+     <div class="section-heading">
+      <h2>
+       Upcoming today
+      </h2>
+      <button class="text-button" data-go="Schedule" type="button">
+       View schedule
+      </button>
+     </div>
+     <div id="nextCare">
+     </div>
+    </section>
+    <details class="panel compact-panel" id="lastRecordedPanel">
+     <summary>
       Last recorded
-     </h2>
+     </summary>
      <div id="lastCare">
      </div>
-    </div>
-    <div class="panel">
-     <h2>
-      Recent activity
-     </h2>
-     <div id="recentCare">
+     <div class="error-notice" hidden id="careError" role="status">
      </div>
-    </div>
-    <div class="panel">
-     <h2>
+    </details>
+    <details class="panel compact-panel" id="handoffPanel">
+     <summary>
       Family handoff notes
-     </h2>
+     </summary>
      <form id="handoffForm">
-      <textarea id="handoffText" maxlength="1000" placeholder="Leave an update" required=""></textarea>
+      <textarea id="handoffText" maxlength="1000" placeholder="Leave an update" required></textarea>
       <button class="primary">
        Post note
       </button>
      </form>
      <div id="handoffList">
      </div>
-    </div>
+    </details>
+    <p class="sync-status" id="careSync" role="status">
+     Sign in for shared care records.
+    </p>
    </section>
-   <section class="page activity-page" data-tab="Activity log" hidden="">
-    <div class="panel event-panel">
-     <h2>
-      Log an event
-     </h2>
+   <section class="page activity-page" data-tab="Activity log" hidden>
+    <details class="panel event-panel" id="eventPanel">
+     <summary>
+      + Log an event
+     </summary>
      <form id="eventForm">
       <label>
        Event type
        <select id="eventType">
        </select>
       </label>
-      <label hidden="" id="customTypeLabel">
+      <label hidden id="customTypeLabel">
        Custom type
-       <input id="customType" maxlength="80"/>
+       <input id="customType" maxlength="80">
       </label>
       <label>
        When it happened
-       <input id="eventTime" required="" type="datetime-local"/>
+       <input id="eventTime" required type="datetime-local">
       </label>
       <label>
        Notes
@@ -178,25 +212,25 @@
       <button class="primary" id="eventSave">
        Log event
       </button>
-      <button hidden="" id="eventCancel" type="button">
+      <button hidden id="eventCancel" type="button">
        Cancel edit
       </button>
      </form>
-     <p id="eventStatus" role="status">
-     </p>
-    </div>
-    <div class="panel calendar-panel">
+    </details>
+    <p id="eventStatus" role="status">
+    </p>
+    <div class="panel calendar-panel" id="calendarPanel">
      <h2>
       Activity history
      </h2>
      <div class="row calendar-toolbar">
       <button id="prevMonth">
-       ‹
+       &lsaquo;
       </button>
       <strong id="monthLabel">
       </strong>
       <button id="nextMonth">
-       ›
+       &rsaquo;
       </button>
       <button id="calendarToday">
        Today
@@ -204,69 +238,76 @@
      </div>
      <div id="calendar">
      </div>
-     <label>
-      Selected day
-      <input id="historyDay" type="date"/>
+     <label class="date-jump">
+      Jump to date
+      <input id="historyDay" type="date">
      </label>
-    </div>
-    <div class="panel filter-panel">
-     <h2>
-      Filter history
-     </h2>
-     <label>
-      View
-      <select id="historyMode">
-       <option value="day">
-        Selected day
-       </option>
-       <option value="range">
-        Date range
-       </option>
-      </select>
-     </label>
-     <div hidden="" id="rangeFields">
-      <label>
-       From
-       <input id="rangeStart" type="date"/>
-      </label>
-      <label>
-       Through
-       <input id="rangeEnd" type="date"/>
-      </label>
-     </div>
-     <label>
-      Event type
-      <select id="filterType">
-      </select>
-     </label>
-     <label>
-      Search notes, type or family member
-      <input id="historySearch"/>
-     </label>
-     <label>
-      Order
-      <select id="historyOrder">
-       <option value="desc">
-        Newest first
-       </option>
-       <option value="asc">
-        Oldest first
-       </option>
-      </select>
-     </label>
-     <button id="exportCare">
-      Export CSV
-     </button>
     </div>
     <div class="panel history-panel">
-     <h2>
+     <h2 id="historyHeading">
       Recorded events
      </h2>
+     <p class="filter-summary" hidden id="filterSummary">
+     </p>
+     <details class="panel filter-panel" id="historyFilters">
+      <summary>
+       Filters & export
+      </summary>
+      <label>
+       View
+       <select id="historyMode">
+        <option value="day">
+         Selected day
+        </option>
+        <option value="range">
+         Date range
+        </option>
+       </select>
+      </label>
+      <div hidden id="rangeFields">
+       <label>
+        From
+        <input id="rangeStart" type="date">
+       </label>
+       <label>
+        Through
+        <input id="rangeEnd" type="date">
+       </label>
+      </div>
+      <label>
+       Event type
+       <select id="filterType">
+       </select>
+      </label>
+      <label>
+       Search notes, type or family member
+       <input id="historySearch">
+      </label>
+      <label>
+       Order
+       <select id="historyOrder">
+        <option value="desc">
+         Newest first
+        </option>
+        <option value="asc">
+         Oldest first
+        </option>
+       </select>
+      </label>
+      <button id="exportCare">
+       Export CSV
+      </button>
+      <button id="clearFilters" type="button">
+       Clear filters
+      </button>
+     </details>
+     <p class="sync-status" id="historyStatus" role="status">
+     </p>
      <div id="historyList">
      </div>
     </div>
    </section>
-   <section class="page schedule-page" data-tab="Schedule" hidden="">
+   <section class="page schedule-page" data-tab="Schedule" hidden>
     <h2 class="page-title">
      Daily schedule
     </h2>
@@ -276,11 +317,11 @@
     <div class="panel">
      <div class="row calendar-toolbar">
       <button id="schedulePrev">
-       ‹
+       &lsaquo;
       </button>
-      <input id="scheduleDay" type="date"/>
+      <input id="scheduleDay" type="date">
       <button id="scheduleNext">
-       ›
+       &rsaquo;
       </button>
       <button id="scheduleToday">
        Today
@@ -295,27 +336,27 @@
      </summary>
      <form id="planForm">
       <label>
-       Activity
-       <input id="planName" maxlength="160" required=""/>
+       Activity name
+       <input id="planName" maxlength="160" placeholder="e.g. Physical therapy" required>
       </label>
       <label>
-       Repeat
+       How often does this happen?
        <select id="planMode">
         <option value="daily">
-         Daily at fixed times
+         Every day at specific times
         </option>
         <option value="interval">
-         Regular interval
+         Every few minutes or hours
         </option>
         <option value="once">
-         One-time event
+         Just once
         </option>
        </select>
       </label>
       <div id="fixedFields">
        <label>
         Start date
-        <input id="planStart" type="date"/>
+        <input id="planStart" type="date">
        </label>
        <label>
         Times (add multiple)
@@ -326,28 +367,30 @@
         + Add time
        </button>
       </div>
-      <div hidden="" id="dueFields">
+      <div hidden id="dueFields">
        <label>
-        First / next due
-        <input id="planDue" type="datetime-local"/>
+        First scheduled date and time
+        <input id="planDue" type="datetime-local">
        </label>
       </div>
-      <div hidden="" id="intervalFields">
+      <div hidden id="intervalFields">
        <label>
         Repeat every (minutes)
-        <input id="planInterval" max="10080" min="1" type="number" value="120"/>
+        <input id="planInterval" max="10080" min="1" type="number" value="120">
        </label>
        <label>
-        Timing
+        When should the next reminder be due?
         <select id="planBasis">
          <option value="completion">
-          From completion
+          After the activity was completed
          </option>
          <option value="fixed">
-          From scheduled time
+          Based on the original scheduled time
          </option>
         </select>
        </label>
+       <p class="field-help" id="basisHelp">
+       </p>
       </div>
       <button class="primary" id="planSave">
        Save activity
@@ -357,17 +400,17 @@
       </button>
      </form>
     </details>
-    <div class="panel">
-     <h2>
-      Manage activities
-     </h2>
-     <div id="planList">
-     </div>
-    </div>
     <p class="sync-status" id="planStatus" role="status">
     </p>
+    <details class="panel compact-panel">
+     <summary>
+      Manage existing activities
+     </summary>
+     <div id="planList">
+     </div>
+    </details>
    </section>
-   <section class="panel communicate-panel alphabet-panel" data-tab="Communicate" hidden="">
+   <section class="panel communicate-panel alphabet-panel" data-tab="Communicate" hidden>
     <div class="groupHead">
      <h2>
       Grouped alphabet
@@ -522,11 +565,11 @@
      If tapping letters does not work, open this page in a JavaScript-enabled browser rather than a file preview.
     </p>
    </section>
-   <section class="panel communicate-panel" data-tab="Communicate" hidden="">
+   <section class="panel communicate-panel" data-tab="Communicate" hidden>
     <h2>
      Message
     </h2>
-    <textarea aria-label="Patient message" autocorrect="off" id="msg" placeholder="Start selecting letters…" spellcheck="false"></textarea>
+    <textarea aria-label="Patient message" autocorrect="off" id="msg" placeholder="Start selecting letters&hellip;" spellcheck="false"></textarea>
     <div class="row">
      <button id="space">
       Space
@@ -555,23 +598,20 @@
      Select only after a confirmed yes. Suggestions never replace text automatically.
     </div>
    </section>
-   <section class="panel communicate-panel" data-tab="Communicate" hidden="">
+   <section class="panel communicate-panel" data-tab="Communicate" hidden>
     <h2>
      Shared recurring needs
     </h2>
     <p>
      Read these aloud and confirm with the patient. This list is not a treatment record.
     </p>
-    <button hidden="" id="showLogin" type="button">
+    <button hidden id="showLogin" type="button">
      Connect shared lists
     </button>
     <p id="sync" role="status">
-     Connecting to shared list…
+     Connecting to shared list&hellip;
     </p>
-    <div hidden="" id="shared">
-     <button id="logout">
-      Sign out
-     </button>
+    <div hidden id="shared">
      <div id="items">
      </div>
      <form id="add">
@@ -593,7 +633,7 @@
        </select>
       </label>
       <div class="row">
-       <input id="newitem" maxlength="160" placeholder="Add a recurring need…" required=""/>
+       <input id="newitem" maxlength="160" placeholder="Add a recurring need&hellip;" required>
        <button class="primary">
         Add item
        </button>
@@ -601,7 +641,7 @@
      </form>
     </div>
    </section>
-   <section class="panel communicate-panel" data-tab="Communicate" hidden="">
+   <section class="panel communicate-panel" data-tab="Communicate" hidden>
     <h2>
      Shared personal vocabulary
     </h2>
@@ -612,8 +652,8 @@
      Sign in to load shared words.
     </p>
     <form class="row" id="addword">
-     <input disabled="" id="newword" maxlength="160" placeholder="Add a word or name" required=""/>
-     <button disabled="">
+     <input disabled id="newword" maxlength="160" placeholder="Add a word or name" required>
+     <button disabled>
       Add word
      </button>
     </form>
@@ -672,14 +712,13 @@
     </button>
    </nav>
   </main>
-  <script defer="" src="dictionary.js?v=2">
+  <script defer src="dictionary.js?v=3">
   </script>
-  <script defer="" src="communication.js?v=2">
+  <script defer src="communication.js?v=3">
   </script>
-  <script defer="" src="ui.js?v=2">
+  <script defer src="ui.js?v=3">
   </script>
-  <script defer="" src="app.js?v=2" type="module">
+  <script defer src="app.js?v=3" type="module">
   </script>
  </body>
 </html>
-

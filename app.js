@@ -51,6 +51,7 @@ onAuthStateChanged(auth, user => {
     el('unlock').disabled = false;
     el('gateStatus').textContent = 'Enter your family password.';
     el('shared').hidden = !user;
+    el('logout').hidden = !user;
     if (!user) {
         status('Sign in to view the shared list.');
         return;
@@ -231,8 +232,9 @@ const say = (id, t) => E(id).textContent = t, name = () => E('careName').value.t
         return false;
     }
     if (!name()) {
-        alert('Enter your name on Home first.');
-        go('Home');
+        alert('Enter your name in Settings first.');
+        openSettings(true);
+        E('careName').focus();
         return false;
     }
     return true;
@@ -343,7 +345,8 @@ function editEvent(x) {
     E('eventNote').value = x.note;
     E('eventCancel').hidden = false;
     say('eventSave', 'Save correction');
-    E('eventForm').scrollIntoView();
+    E('eventPanel').open = true;
+    E('eventPanel').scrollIntoView({ block: 'start' });
 }
 async function removeEvent(x) {
     if (!guard() || !confirm('Hide this event from history? A correction record is retained.'))
@@ -398,17 +401,20 @@ function watchHistory() {
     if (histUnsub)
         histUnsub();
     historyRows = [];
+    say('historyStatus', '');
     renderHistory();
     if (!user)
         return;
     let range = E('historyMode').value === 'range', a = range ? E('rangeStart').value : E('historyDay').value, b = range ? E('rangeEnd').value : a;
-    if (!a || !b || a > b)
+    if (!a || !b || a > b) {
+        say('historyStatus', 'Choose a valid date range.');
         return;
+    }
     histUnsub = onSnapshot(rangeQuery(a, b), s => {
         historyRows = rows(s);
         refreshTypes();
         renderHistory();
-    }, e => say('eventStatus', friendlyError(e)));
+    }, e => say('historyStatus', friendlyError(e)));
 }
 function filtered() {
     let q = E('historySearch').value.toLowerCase(), t = E('filterType').value;
@@ -418,6 +424,12 @@ function renderHistory() {
     let r = E('historyList');
     r.replaceChildren();
     let a = filtered();
+    const range = E('historyMode').value === 'range';
+    const dateLabel = value => value ? new Date(value + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Select a date';
+    say('historyHeading', range ? dateLabel(E('rangeStart').value) + ' – ' + dateLabel(E('rangeEnd').value) : dateLabel(E('historyDay').value));
+    const filters = [range ? 'Date range' : '', E('filterType').value, E('historySearch').value.trim() ? 'Search active' : '', E('historyOrder').value === 'asc' ? 'Oldest first' : ''].filter(Boolean);
+    E('filterSummary').hidden = !filters.length;
+    say('filterSummary', filters.length ? 'Active filters: ' + filters.join(' · ') : '');
     if (!a.length)
         empty(r, 'No matching events.');
     else
@@ -442,7 +454,7 @@ function watchMonth() {
     monthUnsub = onSnapshot(rangeQuery(a, b), s => {
         monthRows = rows(s);
         renderCalendar();
-    }, e => say('eventStatus', friendlyError(e)));
+    }, e => say('historyStatus', friendlyError(e)));
 }
 function renderCalendar() {
     let r = E('calendar');
@@ -456,6 +468,7 @@ function renderCalendar() {
     while (d.toISOString().slice(0, 7) === month) {
         let key = d.toISOString().slice(0, 10), count = monthRows.filter(x => day(x.at) === key).length, b = btn(String(d.getUTCDate()), () => {
             E('historyDay').value = key;
+            E('historyFilters').open = false;
             E('historyMode').value = 'day';
             E('rangeFields').hidden = true;
             renderCalendar();
@@ -480,6 +493,9 @@ E('calendarToday').onclick = () => {
     watchHistory();
 };
 E('historyDay').onchange = () => {
+    if (!E('historyDay').value) return;
+    E('historyMode').value = 'day';
+    E('rangeFields').hidden = true;
     month = E('historyDay').value.slice(0, 7);
     watchMonth();
     watchHistory();
@@ -492,6 +508,15 @@ for (let id of ['rangeStart', 'rangeEnd'])
     E(id).onchange = watchHistory;
 for (let id of ['filterType', 'historyOrder', 'historySearch'])
     E(id).oninput = renderHistory;
+E('clearFilters').onclick = () => {
+    E('historyMode').value = 'day';
+    E('rangeFields').hidden = true;
+    E('filterType').value = '';
+    E('historySearch').value = '';
+    E('historyOrder').value = 'desc';
+    E('historyFilters').open = false;
+    watchHistory();
+};
 E('exportCare').onclick = () => {
     if (!guard())
         return;
@@ -519,7 +544,14 @@ function mode() {
     E('fixedFields').hidden = m !== 'daily';
     E('dueFields').hidden = m === 'daily';
     E('intervalFields').hidden = m !== 'interval';
+    updateBasisHelp();
 }
+function updateBasisHelp() {
+    say('basisHelp', E('planBasis').value === 'completion'
+        ? 'Example: if a 2-hour activity happens at 2:30 PM, the next reminder is at 4:30 PM.'
+        : 'Example: if a 2-hour activity due at 2 PM happens at 2:30 PM, the next reminder is still at 4 PM.');
+}
+E('planBasis').onchange = updateBasisHelp;
 E('planMode').onchange = mode;
 function resetPlan() {
     editingPlan = null;
@@ -638,7 +670,7 @@ function renderSchedule() {
             items.push({ p, at });
         if (p.mode === 'interval' && d === today() && day(p.nextDue) < d)
             items.push({ p, at: p.nextDue });
-        let c = card(m, p.text, p.mode === 'daily' ? 'Daily · ' + p.times.join(', ') : p.mode === 'once' ? 'Once · ' + fmt(p.nextDue) : 'Every ' + p.repeatMs / 60000 + ' min · ' + p.basis);
+        let c = card(m, p.text, p.mode === 'daily' ? 'Daily · ' + p.times.join(', ') : p.mode === 'once' ? 'Once · ' + fmt(p.nextDue) : 'Every ' + p.repeatMs / 60000 + ' min · ' + (p.basis === 'fixed' ? 'Scheduled time' : 'After completion'));
         let row = node('div', null, 'row');
         row.append(btn('Edit', () => {
             if (guard())
@@ -682,41 +714,47 @@ E('scheduleToday').onclick = () => {
     E('scheduleDay').value = today();
     watchScheduleDay();
 };
+// keep the home page focused on quick actions and a short care overview
 function renderHome() {
-    let r = E('recentCare'), l = E('lastCare'), h = E('handoffList');
-    r.replaceChildren();
+    const l = E('lastCare'), h = E('handoffList'), next = E('nextCare');
     l.replaceChildren();
     h.replaceChildren();
-    recent.slice(0, 5).forEach(x => eventCard(r, x));
     latest.forEach(x => eventCard(l, x));
     handoffs.forEach(x => card(h, x.by, fmt(x.at), x.text));
-    if (!recent.length)
-        empty(r, 'No recent records.');
     if (!latest.length)
-        empty(l, 'No recorded activities.');
+        empty(l, user ? 'No recorded activities loaded.' : 'Sign in to see recorded activities.');
     if (!handoffs.length)
         empty(h, 'No handoff notes.');
-    let upcoming = [];
-    for (let raw of planRows) {
-        let p = normalized(raw);
+    next.replaceChildren();
+    if (!user) {
+        empty(next, 'Sign in to see your shared schedule.');
+        return;
+    }
+    const now = Date.now(), date = today(), upcoming = [], overdue = [];
+    for (const raw of planRows) {
+        const p = normalized(raw);
         if (p.mode === 'daily') {
-            for (let d of [today(), shiftDay(today(), 1)])
-                for (let at of occurrences(p, d))
-                    if (at > Date.now())
-                        upcoming.push({ p, at });
+            for (const at of occurrences(p, date)) {
+                if (at > now)
+                    upcoming.push({ p, at });
+            }
+        } else if (!(p.mode === 'once' && p.lastDone)) {
+            if (p.nextDue <= now)
+                overdue.push({ p, at: p.nextDue });
+            else if (day(p.nextDue) === date)
+                upcoming.push({ p, at: p.nextDue });
         }
-        else if (!(p.mode === 'once' && p.lastDone))
-            upcoming.push({ p, at: p.nextDue });
     }
     upcoming.sort((a, b) => a.at - b.at);
-    let next = upcoming[0];
-    E('nextCare').replaceChildren();
-    if (next) {
-        E('nextCare').append(node('strong', next.p.text), node('span', (next.at <= Date.now() ? 'Overdue · ' : 'Upcoming · ') + fmt(next.at), 'next-time'));
-    }
-    else {
-        E('nextCare').append(node('strong', 'Nothing upcoming'), node('span', 'Add an activity from Schedule.', 'next-time'));
-    }
+    overdue.sort((a, b) => a.at - b.at);
+    if (!upcoming.length)
+        next.append(node('p', 'No upcoming activities for the rest of today.'));
+    for (const { p, at } of upcoming.slice(0, 3))
+        card(next, p.text, fmt(at));
+    if (upcoming.length > 3)
+        next.append(node('p', '+' + (upcoming.length - 3) + ' more in Schedule'));
+    if (overdue.length)
+        next.append(node('p', overdue.length + ' earlier scheduled ' + (overdue.length === 1 ? 'item needs' : 'items need') + ' review in Schedule.', 'overdue-note'));
 }
 E('handoffForm').onsubmit = async (e) => {
     e.preventDefault();
@@ -747,6 +785,7 @@ async function loadLatest() {
         }));
         if (token === latestToken && user) {
             E('careError').hidden = true;
+            E('lastRecordedPanel').classList.remove('has-error');
             latest = result.filter(Boolean).sort((a, b) => b.at - a.at);
             refreshTypes();
             renderHome();
@@ -763,6 +802,8 @@ onAuthStateChanged(auth, u => {
         if (f)
             f();
     user = u;
+    E('careError').hidden = true;
+    E('lastRecordedPanel').classList.remove('has-error');
     online = false;
     latestToken++;
     planRows = [];
@@ -820,6 +861,7 @@ function friendlyError(error) {
 function showCareError(error) {
     const box = E('careError');
     box.hidden = false;
+    E('lastRecordedPanel').classList.add('has-error');
     box.replaceChildren(node('span', friendlyError(error)));
     const match = (error.message || '').match(/https:\/\/console\.firebase\.google\.com\/[^\s]+/);
     if (match) {

@@ -1,5 +1,15 @@
-// navigation, theme and offline communication mode
+// navigation, settings, theme and offline communication mode
+const uiEl = id => document.getElementById(id);
+
+function openSettings(open) {
+    uiEl('settingsPanel').hidden = !open;
+    uiEl('settingsToggle').setAttribute('aria-expanded', String(open));
+    if (open)
+        uiEl('settingsPanel').scrollIntoView({ block: 'nearest' });
+}
+
 function go(tab) {
+    openSettings(false);
     document.querySelectorAll('[data-tab]').forEach(section => {
         section.hidden = section.dataset.tab !== tab;
     });
@@ -13,41 +23,68 @@ function go(tab) {
     });
     window.scrollTo(0, 0);
 }
-const uiEl = id => document.getElementById(id);
-document.querySelectorAll('[data-go]').forEach(button => button.onclick = () => {
-    go(button.dataset.go);
-    if (button.dataset.scroll) uiEl(button.dataset.scroll)?.scrollIntoView({ block: 'start' });
+
+document.querySelectorAll('[data-go]').forEach(button => {
+    button.onclick = () => {
+        go(button.dataset.go);
+        if (button.dataset.open) {
+            const panel = uiEl(button.dataset.open);
+            panel.open = true;
+            panel.scrollIntoView({ block: 'start' });
+        }
+        if (button.dataset.scroll) {
+            // don't hide a correction or an unfinished draft
+            uiEl(button.dataset.scroll)?.scrollIntoView({ block: 'start' });
+        }
+    };
 });
+
+uiEl('settingsToggle').onclick = () => openSettings(uiEl('settingsPanel').hidden);
+uiEl('settingsClose').onclick = () => {
+    openSettings(false);
+    uiEl('settingsToggle').focus();
+};
 go('Home');
+
 try {
     uiEl('careName').value = localStorage.getItem('careDisplayName') || '';
     document.body.classList.toggle('dark', localStorage.getItem('careTheme') === 'dark');
-}
-catch { }
-uiEl('careName').onchange = () => {
+} catch { }
+
+uiEl('careName').oninput = () => {
     try {
         localStorage.setItem('careDisplayName', uiEl('careName').value.trim());
-    }
-    catch { }
+    } catch { }
 };
+
+function updateThemeButton() {
+    uiEl('themeToggle').textContent = document.body.classList.contains('dark')
+        ? 'Switch to light mode' : 'Switch to dark mode';
+}
 uiEl('themeToggle').onclick = () => {
     document.body.classList.toggle('dark');
+    updateThemeButton();
     try {
         localStorage.setItem('careTheme', document.body.classList.contains('dark') ? 'dark' : 'light');
-    }
-    catch { }
+    } catch { }
 };
-uiEl('todayLabel').textContent = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'America/New_York' }).format(new Date()) + ' · Eastern time';
+updateThemeButton();
+
+uiEl('todayLabel').textContent = new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'full', timeZone: 'America/New_York'
+}).format(new Date()) + ' · Eastern time';
+
 window.basicMode = false;
-document.getElementById('offline').onclick = function () {
+uiEl('offline').onclick = () => {
     window.basicMode = true;
-    document.getElementById('gate').hidden = true;
-    document.getElementById('appBody').hidden = false;
-    document.getElementById('showLogin').hidden = false;
+    uiEl('gate').hidden = true;
+    uiEl('appBody').hidden = false;
+    uiEl('showLogin').hidden = false;
+    go('Communicate');
 };
-document.getElementById('showLogin').onclick = function () {
+uiEl('showLogin').onclick = () => {
     window.basicMode = false;
-    document.getElementById('gate').hidden = false;
-    document.getElementById('appBody').hidden = true;
+    uiEl('gate').hidden = false;
+    uiEl('appBody').hidden = true;
+    go('Home');
 };
-uiEl('offline').addEventListener('click', () => go('Communicate'));
