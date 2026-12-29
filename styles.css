@@ -167,12 +167,8 @@ body.dark #calendar button.selected { color: #111c2d; }
 .calendar-toolbar { flex-wrap: nowrap; }
 .calendar-toolbar button { padding: 8px 12px; }
 #monthLabel { flex: 1; text-align: center; font-size: 15px; }
-#scheduleDay { flex: 1; width: auto; min-width: 0; }
-#planTimes .row { flex-wrap: nowrap; }
-#planTimes .row input { flex: 1; min-width: 0; }
 summary { cursor: pointer; font-weight: 750; padding: 8px 0; }
-.plan-editor[open] > summary { margin-bottom: 16px; }
-#eventSave, #handoffForm .primary, #planSave { min-width: 130px; }
+#eventSave, #handoffForm .primary, #trackerSave { min-width: 130px; }
 #handoffForm { margin-bottom: 16px; }
 /* 6. Communication tools */
 .communicate-panel { margin-bottom: 16px; }
@@ -249,7 +245,7 @@ summary::-webkit-details-marker { display: none; }
 .has-error > summary { color: var(--warning); }
 .has-error > summary::before { content: '⚠'; }
 .dashboard .sync-status { text-align: center; }
-#eventStatus:empty, #historyStatus:empty, #planStatus:empty { display: none; }
+#eventStatus:empty, #historyStatus:empty, #trackerStatus:empty { display: none; }
 #eventStatus { padding-inline: 6px; }
 .date-jump { margin-bottom: 0; }
 .date-jump input { max-width: 240px; }
@@ -258,11 +254,59 @@ summary::-webkit-details-marker { display: none; }
 .filter-panel label { margin-top: 10px; }
 .filter-summary { font-size: 12px; color: var(--blue); overflow-wrap: anywhere; }
 .field-help { margin: 0 0 14px; line-height: 1.5; }
-#eventPanel, #calendarPanel, #planEditor { scroll-margin-top: 16px; }
+#eventPanel, #calendarPanel, #trackerEditor { scroll-margin-top: 16px; }
 @media (max-width: 680px) {
     .quick-grid { gap: 10px; }
     .quick-action { min-height: 145px; padding: 14px; }
     .quick-action strong { font-size: 15px; }
     .quick-action small { font-size: 12px; }
     #settingsToggle { font-size: 12px; padding: 9px; }
+}
+
+/* 9. Shared care tracker and quick logging */
+.tracker-heading { align-items: flex-start; margin: 0; }
+.tracker-heading p { margin-top: 5px; }
+.tracker-heading button { flex-shrink: 0; }
+.tracker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.tracker-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tracker-card-heading { display: flex; align-items: center; gap: 12px; }
+.tracker-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tracker-title h3 { font-size: 17px; line-height: 1.35; font-weight: 750; }
+.tracker-title small { display: block; margin-top: 3px; font-size: 12px; }
+.tracker-icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 12px; color: var(--blue); background: var(--soft-blue); }
+.tracker-icon svg { width: 25px; height: 25px; }
+.tracker-record { background: var(--subtle-blue); border-radius: 12px; padding: 14px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.tracker-record small { font-size: 12px; }
+.tracker-record p { margin: 5px 0 0; white-space: pre-wrap; }
+.tracker-elapsed { font-size: 23px; font-weight: 800; letter-spacing: -.6px; line-height: 1.25; }
+.tracker-reminder { padding: 10px 12px; border-radius: 10px; background: var(--subtle-blue); color: var(--muted); }
+.reminder-due { color: var(--warning); background: var(--warning-bg); }
+.tracker-warning { color: var(--warning); font-size: 12px; }
+.tracker-log { width: 100%; margin-top: auto; }
+.tracker-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tracker-actions button { flex: 1 1 auto; background: transparent; color: var(--blue); font-size: 12px; min-height: 40px; padding: 7px; }
+.tracker-actions button:last-child { color: var(--muted); }
+#trackerTimes .row, .interval-input { flex-wrap: nowrap; }
+#trackerTimes input, .interval-input input, .interval-input select { flex: 1; min-width: 0; }
+#trackerTimes .row { margin-bottom: 8px; }
+#trackerEditor { scroll-margin-top: 16px; }
+#trackerStatus:empty, #trackerFormStatus:empty { display: none; }
+#nextCare .reminder-due { padding-inline: 10px; border-radius: 8px; }
+.event-choices, .time-choice { min-width: 0; padding: 0; margin: 0 0 16px; border: 0; }
+.event-choices legend, .time-choice legend { font-weight: 700; margin-bottom: 9px; }
+.event-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
+.event-choice-grid button { background: var(--subtle-blue); min-height: 52px; font-size: 13px; padding: 9px 6px; overflow-wrap: anywhere; }
+.event-choice-grid button[aria-pressed="true"] { background: var(--blue); color: white; }
+body.dark .event-choice-grid button[aria-pressed="true"] { color: #111c2d; }
+.event-select { font-size: 12px; color: var(--muted); }
+.time-choice .row { gap: 10px; }
+.time-choice label { display: flex; align-items: center; gap: 7px; flex: 1; margin: 0; border: 1px solid var(--border); padding: 10px; border-radius: 10px; min-height: 44px; cursor: pointer; }
+.time-choice input[type="radio"], .pin-choice input[type="checkbox"] { width: 18px; min-height: auto; height: 18px; margin: 0; accent-color: var(--blue); }
+.pin-choice { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 680px) {
+    .tracker-grid { grid-template-columns: minmax(0,1fr); }
+    .tracker-heading { flex-wrap: wrap; }
+    .tracker-heading button { font-size: 13px; }
+    .event-choice-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .tracker-elapsed { font-size: 22px; }
 }

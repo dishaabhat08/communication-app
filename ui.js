@@ -27,6 +27,10 @@ function go(tab) {
 document.querySelectorAll('[data-go]').forEach(button => {
     button.onclick = () => {
         go(button.dataset.go);
+        if (button.dataset.open === 'eventPanel' && window.openCareEvent) {
+            window.openCareEvent();
+            return;
+        }
         if (button.dataset.open) {
             const panel = uiEl(button.dataset.open);
             panel.open = true;
