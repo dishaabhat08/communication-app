@@ -328,3 +328,61 @@ body.dark .tracker-menu-items .danger-action { color: #ffaaaa; }
     .tracker-top-actions button { flex: 1; }
     .care-dialog { padding: 16px; }
 }
+
+
+/* 10. Activity history timeline */
+.history-timeline {
+    display: grid;
+    gap: 12px;
+    border-left: 2px solid var(--border);
+    margin: 12px 0 4px 6px;
+    padding-left: 17px;
+    min-width: 0;
+}
+.history-event {
+    position: relative;
+    min-width: 0;
+    padding: 14px 16px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+}
+.history-event::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 29px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid var(--surface);
+    box-sizing: content-box;
+}
+.history-event.menu-open { z-index: 4; }
+.history-event-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.history-time {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 27px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.65px;
+    font-variant-numeric: tabular-nums;
+    color: var(--blue);
+}
+.history-period { font-size: 13px; font-weight: 700; letter-spacing: 0; }
+.history-event-title { font-size: 17px; font-weight: 750; line-height: 1.4; margin: 3px 0 4px; color: var(--text); }
+.history-event-note { font-size: 14px; line-height: 1.6; color: var(--text); white-space: pre-wrap; margin: 5px 0 0; }
+.history-event-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 9px; font-size: 12px; color: var(--muted); }
+.history-edited { font-size: 11px; font-weight: 650; }
+.history-original { display: block; margin-top: 4px; font-size: 11px; }
+.history-date-label { font-size: 15px; font-weight: 750; color: var(--muted); margin-top: 22px; }
+@media (max-width: 400px) {
+    .history-event { padding: 10px 12px 13px; }
+    .history-time { font-size: 25px; }
+    .history-timeline { padding-left: 13px; }
+    .history-event::before { left: -20px; }
+}

@@ -402,6 +402,7 @@ E('eventForm').onsubmit = async (e) => {
                 let old = snap.data();
                 if (E('eventTime').value === local(old.at)) at = old.at;
                 if (trackerKey(type) === trackerKey(old.type)) type = old.type;
+                if (type === old.type && at === old.at && note === old.note) return;
                 tx.set(doc(collection(ref, 'revisions')), { ...old, changedBy: name(), changedAt: serverTimestamp() });
                 tx.update(ref, { type, at, note, updatedAt: serverTimestamp() });
             });
@@ -413,7 +414,7 @@ E('eventForm').onsubmit = async (e) => {
         if (dest) {
             say('trackerStatus', 'Event saved. History updated automatically.');
         } else {
-            say('historyStatus', 'Correction saved.');
+            say('historyStatus', 'Changes saved.');
         }
     }
     catch (e) {
@@ -438,11 +439,11 @@ function editEvent(x) {
     E('eventTime').value = local(x.at);
     E('eventNote').value = x.note;
     say('eventTitle', 'Edit recorded event');
-    say('eventSave', 'Save correction');
+    say('eventSave', 'Save changes');
     E('eventPanel').showModal();
 }
 async function removeEvent(x) {
-    if (!guard() || !confirm('Hide this event from history? A correction record is retained.'))
+    if (!guard() || !confirm('Remove this event from the activity log? Its previous record will be retained.'))
         return;
     try {
         let ref = doc(events, x.id);
@@ -458,26 +459,93 @@ async function removeEvent(x) {
         say('historyStatus', friendlyError(e));
     }
 }
+// edit history is only offered when the saved timestamps indicate an edit
+function hasEditHistory(x) {
+    const created = x.createdAt, updated = x.updatedAt;
+    if (!created || !updated) return false;
+    if (typeof created.seconds === 'number' && typeof updated.seconds === 'number') {
+        return updated.seconds > created.seconds ||
+            (updated.seconds === created.seconds && updated.nanoseconds > created.nanoseconds);
+    }
+    return typeof created.toMillis === 'function' && typeof updated.toMillis === 'function'
+        && updated.toMillis() > created.toMillis();
+}
 async function revisions(x) {
     try {
-        let snap = await getDocs(collection(doc(events, x.id), 'revisions'));
-        alert(snap.docs.map(d => {
-            let a = d.data();
-            return `${fmt(a.at)} — ${a.type}\n${a.note}\nChanged by ${a.changedBy} ${a.changedAt ? fmt(a.changedAt.toMillis()) : ''}`;
-        }).join('\n\n') || 'No corrections yet.');
-    }
-    catch (e) {
-        alert(e.message);
+        const snap = await getDocs(collection(doc(events, x.id), 'revisions'));
+        if (!user) return;
+        const records = snap.docs.map(d => d.data()).sort((a, b) =>
+            (b.changedAt?.toMillis() || 0) - (a.changedAt?.toMillis() || 0));
+        alert(records.map(a => {
+            return `${fmt(a.at)} — ${a.type}\n${a.note || 'No notes'}\nEdited by ${a.changedBy} ${a.changedAt ? fmt(a.changedAt.toMillis()) : ''}`;
+        }).join('\n\n') || 'No edit history available.');
+    } catch (e) {
+        alert('Unable to load edit history: ' + friendlyError(e));
     }
 }
-function eventCard(root, x, actions = false) {
-    let c = card(root, displayType(x.type), fmt(x.at) + ' · ' + x.by, x.note);
-    if (displayType(x.type) !== x.type) c.append(node('small', 'Originally recorded as: ' + x.type));
-    if (actions) {
-        let r = node('div', null, 'row');
-        r.append(btn('Edit', () => editEvent(x)), btn('Corrections', () => revisions(x)), btn('Remove', () => removeEvent(x)));
-        c.append(r);
-    }
+const historyClock = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true
+});
+function closeHistoryMenus(except = null) {
+    E('historyList').querySelectorAll('.history-menu').forEach(menu => {
+        if (menu === except) return;
+        menu.querySelector('.tracker-menu-toggle').setAttribute('aria-expanded', 'false');
+        menu.querySelector('.tracker-menu-items').hidden = true;
+        menu.closest('.history-event').classList.remove('menu-open');
+    });
+}
+function historyMenu(x) {
+    const wrap = node('div', null, 'tracker-menu history-menu');
+    const actions = node('div', null, 'tracker-menu-items');
+    actions.hidden = true;
+    const toggle = btn('⋯', () => {
+        const open = actions.hidden;
+        closeHistoryMenus(wrap);
+        actions.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        wrap.closest('.history-event').classList.toggle('menu-open', open);
+    });
+    toggle.className = 'tracker-menu-toggle';
+    toggle.setAttribute('aria-label', 'Options for ' + displayType(x.type) + ' at ' + historyClock.format(x.at));
+    toggle.setAttribute('aria-expanded', 'false');
+    const action = (label, fn) => btn(label, () => {
+        closeHistoryMenus();
+        toggle.focus();
+        fn();
+    });
+    actions.append(action('Edit', () => editEvent(x)));
+    if (hasEditHistory(x)) actions.append(action('Edit history', () => revisions(x)));
+    const remove = action('Delete', () => removeEvent(x));
+    remove.className = 'danger-action';
+    actions.append(remove);
+    wrap.append(toggle, actions);
+    return wrap;
+}
+document.addEventListener('click', e => {
+    if (!e.target.closest('.history-menu')) closeHistoryMenus();
+});
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = E('historyList').querySelector('.history-menu .tracker-menu-toggle[aria-expanded="true"]');
+    if (open) { closeHistoryMenus(); open.focus(); }
+});
+function eventCard(root, x) {
+    const c = node('article', null, 'history-event');
+    const top = node('div', null, 'history-event-top');
+    const time = node('time', null, 'history-time');
+    time.dateTime = new Date(x.at).toISOString();
+    const parts = historyClock.formatToParts(x.at);
+    const digits = parts.filter(p => p.type !== 'dayPeriod').map(p => p.value).join('').trim();
+    time.append(node('span', digits), node('span', parts.find(p => p.type === 'dayPeriod')?.value || '', 'history-period'));
+    top.append(time, historyMenu(x));
+    c.append(top, node('h3', displayType(x.type), 'history-event-title'));
+    if (x.note) c.append(node('p', x.note, 'history-event-note'));
+    const meta = node('div', null, 'history-event-meta');
+    meta.append(node('span', 'Logged by ' + x.by));
+    if (hasEditHistory(x)) meta.append(node('span', 'Edited', 'history-edited'));
+    c.append(meta);
+    if (displayType(x.type) !== x.type) c.append(node('small', 'Originally recorded as: ' + x.type, 'history-original'));
+    root.append(c);
 }
 function bounds(a, b) {
     return [stamp(a + 'T00:00'), stamp(shiftDay(b, 1) + 'T00:00')];
@@ -527,8 +595,20 @@ function renderHistory() {
     say('filterSummary', filters.length ? 'Active filters: ' + filters.join(' · ') : '');
     if (!a.length)
         empty(r, 'No matching events.');
-    else
-        a.forEach(x => eventCard(r, x, true));
+    else {
+        // dates are separated when browsing more than one day
+        let currentDay = '', timeline;
+        for (const x of a) {
+            const key = day(x.at);
+            if (key !== currentDay) {
+                currentDay = key;
+                if (range) r.append(node('h3', dateLabel(key), 'history-date-label'));
+                timeline = node('div', null, 'history-timeline');
+                r.append(timeline);
+            }
+            eventCard(timeline, x);
+        }
+    }
 }
 function monthShift(n) {
     let d = new Date(month + '-01T12:00Z');
