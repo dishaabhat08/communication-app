@@ -3,19 +3,14 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-  <title>
-   Care Companion
-  </title>
+  <title>Family Care</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-  <link href="styles.css?v=6" rel="stylesheet"/>
+  <link href="styles.css?v=8" rel="stylesheet"/>
  </head>
  <body>
   <section class="login-card" id="gate">
-   <span class="eyebrow">
-    WELCOME
-   </span>
    <h1>
-    Care Companion
+    Sign in
    </h1>
    <p>
     Sign in to your private family care space.
@@ -34,25 +29,15 @@
    </button>
   </section>
   <main hidden="" id="appBody">
-   <header class="app-header">
-    <div>
-     <span class="eyebrow">
-      FAMILY CARE SPACE
-     </span>
-     <h1>
-      Care Companion
-     </h1>
-     <p id="todayLabel">
-     </p>
-    </div>
-    <button aria-controls="settingsPanel" aria-expanded="false" id="settingsToggle" type="button">
+   <header class="app-header" data-tab="Home">
+    <h1 id="todayLabel"></h1>
+    <button aria-controls="settingsPanel" aria-expanded="false" aria-label="Settings" id="settingsToggle" type="button">
      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
       <circle cx="12" cy="12" r="3">
       </circle>
       <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2">
       </path>
      </svg>
-     Settings
     </button>
    </header>
    <section class="panel settings-panel" hidden="" id="settingsPanel">
@@ -710,7 +695,7 @@
   </script>
   <script defer="" src="communication.js?v=5">
   </script>
-  <script defer="" src="ui.js?v=5">
+  <script defer="" src="ui.js?v=8">
   </script>
   <script defer="" src="app.js?v=6" type="module">
   </script>

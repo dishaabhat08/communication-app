@@ -72,7 +72,7 @@ updateThemeButton();
 
 uiEl('todayLabel').textContent = new Intl.DateTimeFormat('en-US', {
     dateStyle: 'full', timeZone: 'America/New_York'
-}).format(new Date()) + ' · Eastern time';
+}).format(new Date());
 
 window.basicMode = false;
 uiEl('offline').onclick = () => {
