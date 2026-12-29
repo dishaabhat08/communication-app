@@ -233,7 +233,7 @@ const otherType = 'Other / custom';
 let user = null, online = false, trackerFresh = false, eventFresh = false;
 let planRows = [], trackerRows = [], recent = [], handoffs = [], historyRows = [], monthRows = [];
 let unsubs = [], histUnsub, monthUnsub, editingEvent = null, editingTracker = null;
-let eventReturn = '', month = today().slice(0, 7), eventBusy = false;
+let eventReturn = '', openMenuKey = '', lockedEventType = '', month = today().slice(0, 7), eventBusy = false;
 const latestWatches = new Map();
 function trackerKey(type) {
     const k = String(type || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -255,6 +255,20 @@ function trackerModel() {
     }
     for (const t of trackerRows) m.set(trackerKey(t.type), t);
     return [...m.values()];
+}
+function displayName(t) {
+    return t.label || t.type;
+}
+function displayType(type) {
+    const t = trackerModel().find(x => trackerKey(x.type) === trackerKey(type));
+    return t ? displayName(t) : type;
+}
+function activeTrackers() {
+    return trackerModel().filter(t => !t.archived && !t.removed);
+}
+function resolveType(value) {
+    const match = activeTrackers().find(t => trackerKey(displayName(t)) === trackerKey(value));
+    return match ? match.type : canonical(value);
 }
 function knownTypes() {
     const raw = [...trackerModel().map(t => t.type), ...planRows.map(x => x.text), ...recent.map(x => x.type), ...historyRows.map(x => x.type)];
@@ -308,90 +322,60 @@ function opts(id, values, first) {
     if (first)
         e.append(new Option(first, ''));
     for (let x of values)
-        e.append(new Option(x, x));
+        e.append(new Option(x === otherType ? 'Other event (not tracked)' : displayType(x), x));
     if ([...e.options].some(x => x.value === v))
         e.value = v;
 }
 function refreshTypes() {
-    const all = knownTypes();
-    const active = trackerModel().filter(x => !x.archived).map(x => x.type);
-    opts('eventType', [...new Set([...active, ...all]), otherType], 'Select an activity');
-    opts('filterType', all, 'All events');
-    renderEventChoices();
-}
-function renderEventChoices() {
-    const root = E('eventChoices');
-    root.replaceChildren();
-    const active = trackerModel().filter(x => !x.archived).map(x => x.type);
-    const choices = [...new Set([...active.slice(0, 11), otherType])];
-    for (const type of choices) {
-        const b = btn(type === otherType ? '+ Other event' : type, () => {
-            E('eventType').value = type;
-            updateEventType();
-        });
-        b.setAttribute('aria-pressed', String(E('eventType').value === type));
-        root.append(b);
-    }
-    const extra = [...E('eventType').options].some(o => o.value && !choices.includes(o.value));
-    E('moreEventTypes').hidden = !extra;
-    const chosen = E('eventType').value;
-    const existing = trackerModel().find(t => trackerKey(t.type) === trackerKey(chosen));
-    E('pinChoice').hidden = !!editingEvent || !chosen || (!!existing && !existing.archived);
-    if (E('pinChoice').hidden) E('pinTracker').checked = false;
+    const current = E('eventType').value;
+    const active = activeTrackers().map(t => t.type);
+    const allowed = editingEvent ? knownTypes() : active;
+    opts('eventType', [...new Set([...allowed, ...(current && current !== otherType ? [current] : []), otherType])], 'Select an activity');
+    opts('filterType', knownTypes(), 'All events');
 }
 function updateEventType() {
-    E('customTypeLabel').hidden = E('eventType').value !== otherType;
-    renderEventChoices();
+    const custom = E('eventType').value === otherType;
+    E('customTypeLabel').hidden = !custom;
+    E('customType').required = custom;
+    E('eventType').required = !lockedEventType;
+    E('eventTypeLabel').hidden = !!lockedEventType;
 }
-function updateEventWhen() {
-    const earlier = E('eventForm').elements.when.value === 'earlier';
-    E('eventTimeLabel').hidden = !earlier;
-    E('eventTime').required = earlier;
-}
-refreshTypes();
-E('eventType').onchange = updateEventType;
-E('eventForm').querySelectorAll('[name="when"]').forEach(x => x.onchange = updateEventWhen);
 function resetEvent() {
     editingEvent = null;
     eventReturn = '';
+    lockedEventType = '';
     E('eventForm').reset();
     E('eventType').value = '';
+    refreshTypes();
     E('eventTime').value = local(Date.now());
+    say('eventTitle', 'Log an event');
     say('eventSave', 'Log event');
-    updateEventType();
-    updateEventWhen();
-}
-resetEvent();
-function openCareEvent(type, returnTo = '') {
-    if (eventBusy) return;
-    if (editingEvent || E('eventNote').value.trim() || E('customType').value.trim()) {
-        if (!confirm('Discard the unfinished event or correction?')) {
-            go('Activity log'); E('eventPanel').open = true; return;
-        }
-    }
-    resetEvent();
-    eventReturn = returnTo;
-    if (type) {
-        refreshTypes();
-        E('eventType').value = canonical(type);
-        if (!E('eventType').value) {
-            E('eventType').value = otherType;
-            E('customType').value = type;
-        }
-    }
-    updateEventType();
-    go('Activity log');
-    E('eventPanel').open = true;
     say('eventStatus', '');
-    E('eventPanel').scrollIntoView({ block: 'start' });
+    updateEventType();
+}
+function closeEvent() {
+    if (E('eventPanel').open) E('eventPanel').close();
+    resetEvent();
+}
+E('eventType').onchange = updateEventType;
+resetEvent();
+function openCareEvent(type) {
+    if (eventBusy || !guard()) return;
+    resetEvent();
+    eventReturn = 'Care tracker';
+    if (type) {
+        lockedEventType = type;
+        E('eventType').value = type;
+        say('eventTitle', 'Log ' + displayType(type));
+    }
+    updateEventType();
+    go('Care tracker');
+    E('eventPanel').showModal();
 }
 window.openCareEvent = openCareEvent;
-E('eventCancel').onclick = () => {
-    if (eventBusy) return;
-    const dest = eventReturn;
-    resetEvent(); E('eventPanel').open = false;
-    if (dest) go(dest);
-};
+E('logTrackerEvent').onclick = () => openCareEvent();
+E('eventCancel').onclick = () => { if (!eventBusy) closeEvent(); };
+E('eventPanel').addEventListener('cancel', e => { e.preventDefault(); if (!eventBusy) closeEvent(); });
 function eventData(type, at, note, planId = '', occurrence = 0) {
     return { type, at, note, by: name(), uid: user.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), planId, occurrence, deleted: false };
 }
@@ -399,8 +383,8 @@ E('eventForm').onsubmit = async (e) => {
     e.preventDefault();
     if (!guard())
         return;
-    let type = canonical(E('eventType').value === otherType ? E('customType').value : E('eventType').value), at = E('eventForm').elements.when.value === 'now' ? Date.now() : stamp(E('eventTime').value), note = E('eventNote').value.trim();
-    if (!type || type === otherType || type.length > 160 || !Number.isFinite(at) || at > Date.now()) {
+    let type = lockedEventType || (E('eventType').value === otherType ? resolveType(E('customType').value) : E('eventType').value), at = stamp(E('eventTime').value), note = E('eventNote').value.trim();
+    if (!type || trackerKey(type) === trackerKey(otherType) || type.length > 160 || !Number.isFinite(at) || at > Date.now()) {
         say('eventStatus', 'Enter a valid past event time and type.');
         return;
     }
@@ -416,27 +400,21 @@ E('eventForm').onsubmit = async (e) => {
                 if (!snap.exists() || snap.data().deleted)
                     throw Error('Entry unavailable');
                 let old = snap.data();
-                if (E('eventForm').elements.when.value === 'earlier' && E('eventTime').value === local(old.at)) at = old.at;
+                if (E('eventTime').value === local(old.at)) at = old.at;
+                if (trackerKey(type) === trackerKey(old.type)) type = old.type;
                 tx.set(doc(collection(ref, 'revisions')), { ...old, changedBy: name(), changedAt: serverTimestamp() });
                 tx.update(ref, { type, at, note, updatedAt: serverTimestamp() });
             });
         }
-        else if (E('pinTracker').checked) {
-            const trackerRef = doc(trackers, trackerId(type));
-            const eventRef = doc(events);
-            await runTransaction(db, async tx => {
-                const existing = await tx.get(trackerRef);
-                if (!existing.exists()) tx.set(trackerRef, { type, mode:'track', intervalMs:0, times:[], dueAt:0, since:Date.now(), archived:false });
-                else if (existing.data().archived) tx.update(trackerRef,{ archived:false });
-                tx.set(eventRef,eventData(type,at,note));
-            });
-        } else {
+        else {
             await addDoc(events, eventData(type, at, note));
         }
-        resetEvent();
-        E('eventPanel').open = false;
-        say('eventStatus', 'Event saved.');
-        if (dest) { go(dest); say('trackerStatus', 'Event saved. Tracker and history update automatically.'); } else { E('historyDay').value = day(at); E('filterType').value = ''; E('historySearch').value = ''; E('historyDay').onchange(); }
+        closeEvent();
+        if (dest) {
+            say('trackerStatus', 'Event saved. History updated automatically.');
+        } else {
+            say('historyStatus', 'Correction saved.');
+        }
     }
     catch (e) {
         say('eventStatus', 'Not saved: ' + friendlyError(e));
@@ -447,25 +425,21 @@ E('eventForm').onsubmit = async (e) => {
     }
 };
 function editEvent(x) {
-    if (!guard())
-        return;
-    if (eventBusy) return;
+    if (eventBusy || !guard()) return;
+    resetEvent();
     editingEvent = x.id;
-    eventReturn = '';
-    E('eventForm').elements.when.value = 'earlier';
-    updateEventWhen();
     refreshTypes();
     E('eventType').value = canonical(x.type);
     if (!E('eventType').value) {
-        E('eventType').value = 'Other / custom';
+        E('eventType').value = otherType;
         E('customType').value = x.type;
     }
-    E('eventType').onchange();
+    updateEventType();
     E('eventTime').value = local(x.at);
     E('eventNote').value = x.note;
+    say('eventTitle', 'Edit recorded event');
     say('eventSave', 'Save correction');
-    E('eventPanel').open = true;
-    E('eventPanel').scrollIntoView({ block: 'start' });
+    E('eventPanel').showModal();
 }
 async function removeEvent(x) {
     if (!guard() || !confirm('Hide this event from history? A correction record is retained.'))
@@ -481,7 +455,7 @@ async function removeEvent(x) {
         });
     }
     catch (e) {
-        say('eventStatus', friendlyError(e));
+        say('historyStatus', friendlyError(e));
     }
 }
 async function revisions(x) {
@@ -497,7 +471,8 @@ async function revisions(x) {
     }
 }
 function eventCard(root, x, actions = false) {
-    let c = card(root, x.type, fmt(x.at) + ' · ' + x.by, x.note);
+    let c = card(root, displayType(x.type), fmt(x.at) + ' · ' + x.by, x.note);
+    if (displayType(x.type) !== x.type) c.append(node('small', 'Originally recorded as: ' + x.type));
     if (actions) {
         let r = node('div', null, 'row');
         r.append(btn('Edit', () => editEvent(x)), btn('Corrections', () => revisions(x)), btn('Remove', () => removeEvent(x)));
@@ -538,7 +513,7 @@ function watchHistory() {
 }
 function filtered() {
     let q = E('historySearch').value.toLowerCase(), t = E('filterType').value;
-    return historyRows.filter(x => (!t || trackerKey(x.type) === trackerKey(t)) && [x.type, x.note, x.by].join(' ').toLowerCase().includes(q)).sort((a, b) => E('historyOrder').value === 'asc' ? a.at - b.at : b.at - a.at);
+    return historyRows.filter(x => (!t || trackerKey(x.type) === trackerKey(t)) && [x.type, displayType(x.type), x.note, x.by].join(' ').toLowerCase().includes(q)).sort((a, b) => E('historyOrder').value === 'asc' ? a.at - b.at : b.at - a.at);
 }
 function renderHistory() {
     let r = E('historyList');
@@ -547,7 +522,7 @@ function renderHistory() {
     const range = E('historyMode').value === 'range';
     const dateLabel = value => value ? new Date(value + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Select a date';
     say('historyHeading', range ? dateLabel(E('rangeStart').value) + ' – ' + dateLabel(E('rangeEnd').value) : dateLabel(E('historyDay').value));
-    const filters = [range ? 'Date range' : '', E('filterType').value, E('historySearch').value.trim() ? 'Search active' : '', E('historyOrder').value === 'asc' ? 'Oldest first' : ''].filter(Boolean);
+    const filters = [range ? 'Date range' : '', E('filterType').value ? displayType(E('filterType').value) : '', E('historySearch').value.trim() ? 'Search active' : '', E('historyOrder').value === 'asc' ? 'Oldest first' : ''].filter(Boolean);
     E('filterSummary').hidden = !filters.length;
     say('filterSummary', filters.length ? 'Active filters: ' + filters.join(' · ') : '');
     if (!a.length)
@@ -650,7 +625,6 @@ E('exportCare').onclick = () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 // tracker settings are separate from the event log; last occurrence is derived from real records
-const activeTrackers = () => trackerModel().filter(t => !t.archived);
 function trackerAliases(t) {
     const key = trackerKey(t.type);
     const candidates = [t.type, canonical(t.type), ...planRows.map(p => p.text), ...recent.map(x => x.type), ...historyRows.map(x => x.type), ...latestWatches.keys()];
@@ -763,7 +737,6 @@ function careIcon(type) {
 }
 function openActivityHistory(type) {
     go('Activity log');
-    E('eventPanel').open = false;
     E('historyMode').value = 'range';
     E('rangeFields').hidden = false;
     E('rangeStart').value = shiftDay(today(), -29);
@@ -781,17 +754,17 @@ function renderTracker() {
     root.replaceChildren(); archive.replaceChildren();
     if (!user) {
         empty(root, 'Sign in to see shared care activities.');
-        E('legacyPanel').hidden = true;
         renderHome(); return;
     }
     for (const t of activeTrackers()) {
         const state = latestState(t), last = state.entry;
         const c = node('article', null, 'panel tracker-card');
         c.dataset.activity = trackerKey(t.type);
+        c.classList.toggle('menu-open', openMenuKey === c.dataset.activity);
         const heading = node('div', null, 'tracker-card-heading');
         const titles = node('div', null, 'tracker-title');
-        titles.append(node('h3', t.type), node('small', modeLabel(t)));
-        heading.append(careIcon(t.type), titles);
+        titles.append(node('h3', displayName(t)), node('small', modeLabel(t)));
+        heading.append(careIcon(t.type), titles, trackerMenu(t));
         c.append(heading);
         const record = node('div', null, 'tracker-record');
         record.append(node('small', 'Last recorded'), node('strong', last ? elapsed(last.at) : state.ready ? 'No record yet' : state.failed ? 'History unavailable' : 'Loading history…', 'tracker-elapsed'));
@@ -803,36 +776,55 @@ function renderTracker() {
         c.append(record);
         const reminder = reminderFor(t,state);
         if (reminder) c.append(node('p', reminder.label, 'tracker-reminder' + (reminder.due ? ' reminder-due' : '')));
-        const log = btn('+ Log occurrence', () => openCareEvent(t.type, 'Care tracker'));
+        const log = btn('+ Log occurrence', () => openCareEvent(t.type));
         log.className = 'primary tracker-log';
         log.disabled = !online || !navigator.onLine;
         c.append(log);
-        const actions = node('div', null, 'tracker-actions');
-        const hist = btn('History', () => openActivityHistory(t.type));
-        const edit = btn('Edit reminder', () => openTrackerEditor(t));
-        const hide = btn('Hide', () => archiveTracker(t,true));
-        edit.disabled = hide.disabled = !online || !navigator.onLine;
-        actions.append(hist, edit, hide); c.append(actions); root.append(c);
+        root.append(c);
     }
     if (!root.children.length) empty(root, 'No tracked activities. Add one to get started.');
-    for (const t of trackerModel().filter(x => x.archived)) {
-        const row = card(archive, t.type, 'Hidden from tracker · history retained');
+    for (const t of trackerModel().filter(x => x.archived && !x.removed)) {
+        const row = card(archive, displayName(t), 'Hidden from tracker · history retained');
         row.append(btn('Restore', () => archiveTracker(t,false)));
     }
-    if (!archive.children.length) empty(archive, 'No hidden activities.');
-    renderLegacy(); renderHome();
+    E('archivedPanel').hidden = !archive.children.length;
+    renderHome();
 }
-function renderLegacy() {
-    E('legacyPanel').hidden = !planRows.length;
-    const root = E('legacyList'); root.replaceChildren();
-    for (const p of planRows) {
-        const mode = p.mode || (p.repeatMs ? 'interval' : 'once');
-        const description = mode === 'daily' ? 'Previously daily at ' + (p.times || []).join(', ') : mode === 'interval' ? 'Previously every ' + intervalLabel(p.repeatMs) + ' · ' + (p.basis === 'fixed' ? 'fixed timing' : 'after completion') : 'Previous one-time activity';
-        const c = card(root,p.text,description);
-        if (p.nextDue > 0) c.append(node('small', 'Old scheduled time: ' + fmt(p.nextDue)));
-        if (p.lastDone > 0) c.append(node('small', 'Old completion field: ' + fmt(p.lastDone) + ' (not a new history entry)'));
+function setMenu(key) {
+    openMenuKey = key;
+    E('trackerList').querySelectorAll('.tracker-menu').forEach(menu => {
+        const open = menu.dataset.key === key;
+        menu.querySelector('.tracker-menu-toggle').setAttribute('aria-expanded', String(open));
+        menu.querySelector('.tracker-menu-items').hidden = !open;
+        menu.closest('.tracker-card').classList.toggle('menu-open', open);
+    });
+}
+function trackerMenu(t) {
+    const key = trackerKey(t.type), wrap = node('div', null, 'tracker-menu');
+    wrap.dataset.key = key;
+    const toggle = btn('⋯', () => setMenu(openMenuKey === key ? '' : key));
+    toggle.className = 'tracker-menu-toggle';
+    toggle.setAttribute('aria-label', 'Options for ' + displayName(t));
+    toggle.setAttribute('aria-expanded', String(openMenuKey === key));
+    const actions = node('div', null, 'tracker-menu-items');
+    actions.hidden = openMenuKey !== key;
+    const action = (label, fn) => btn(label, () => { setMenu(''); fn(); });
+    const edit = action('Edit', () => openTrackerEditor(t));
+    const hide = action('Hide', () => archiveTracker(t,true));
+    const remove = action('Delete', () => deleteTracker(t));
+    remove.className = 'danger-action';
+    edit.disabled = hide.disabled = remove.disabled = !online || !navigator.onLine;
+    actions.append(edit, hide, remove, action('View history', () => openActivityHistory(t.type)));
+    wrap.append(toggle,actions);
+    return wrap;
+}
+document.addEventListener('click', e => { if (!e.target.closest('.tracker-menu')) setMenu(''); });
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && openMenuKey) {
+        const menu = [...E('trackerList').querySelectorAll('.tracker-menu')].find(x => x.dataset.key === openMenuKey);
+        setMenu(''); menu?.querySelector('button').focus();
     }
-}
+});
 function renderHome() {
     const h = E('handoffList'), next = E('nextCare');
     h.replaceChildren(); next.replaceChildren();
@@ -844,7 +836,7 @@ function renderHome() {
     const enabled = activeTrackers().filter(t => t.mode !== 'track');
     const entries = enabled.map(t => ({t, r: reminderFor(t, latestState(t))})).filter(x => x.r?.at).sort((a,b) => Number(b.r.due)-Number(a.r.due) || a.r.at-b.r.at);
     for (const {t,r} of entries.slice(0,3)) {
-        const c = card(next,t.type,r.label);
+        const c = card(next,displayName(t),r.label);
         if (r.due) c.classList.add('reminder-due');
     }
     if (entries.length > 3) next.append(node('p','+' + (entries.length-3) + ' more in Care tracker'));
@@ -875,7 +867,8 @@ function updateTrackerMode() {
 function resetTrackerEditor() {
     editingTracker = null;
     E('trackerForm').reset();
-    E('trackerName').readOnly = false;
+    E('renameHelp').hidden = true;
+    say('trackerEditorTitle','Add activity');
     E('trackerTimes').replaceChildren(); addTrackerTime();
     E('trackerDue').value = '';
     say('trackerFormStatus',''); say('trackerSave','Save activity');
@@ -886,8 +879,9 @@ function openTrackerEditor(t = null) {
     resetTrackerEditor();
     if (t) {
         editingTracker = t;
-        E('trackerName').value = t.type;
-        E('trackerName').readOnly = true; // preserve the link to historical type names
+        E('trackerName').value = displayName(t);
+        E('renameHelp').hidden = false;
+        say('trackerEditorTitle','Edit activity');
         E('trackerMode').value = t.mode;
         if (t.intervalMs) {
             const size = [86400000,3600000,60000].find(n => t.intervalMs % n === 0) || 60000;
@@ -895,45 +889,64 @@ function openTrackerEditor(t = null) {
         }
         if (t.times.length) { E('trackerTimes').replaceChildren(); t.times.forEach(addTrackerTime); }
         if (t.dueAt) E('trackerDue').value = local(t.dueAt);
-        say('trackerSave','Save reminder settings'); updateTrackerMode();
+        say('trackerSave','Save changes'); updateTrackerMode();
     }
-    E('trackerEditor').open = true;
-    E('trackerEditor').scrollIntoView({block:'start'});
+    E('trackerEditor').showModal();
 }
 E('addTracker').onclick = () => openTrackerEditor();
 E('trackerAddTime').onclick = () => addTrackerTime();
 E('trackerMode').onchange = updateTrackerMode;
-E('trackerCancel').onclick = () => { resetTrackerEditor(); E('trackerEditor').open = false; };
+function closeTrackerEditor() {
+    if (E('trackerEditor').open) E('trackerEditor').close();
+    resetTrackerEditor();
+}
+E('trackerCancel').onclick = () => { if (!E('trackerSave').disabled) closeTrackerEditor(); };
+E('trackerEditor').addEventListener('cancel', e => { e.preventDefault(); if (!E('trackerSave').disabled) closeTrackerEditor(); });
 resetTrackerEditor();
 function settingsData(t) {
-    return { type:t.type, mode:t.mode, intervalMs:t.intervalMs, times:t.times, dueAt:t.dueAt, since:t.since, archived:t.archived };
+    return { type:t.type, mode:t.mode, intervalMs:t.intervalMs, times:t.times, dueAt:t.dueAt, since:t.since, archived:t.archived, label:displayName(t), removed:!!t.removed };
+}
+async function deleteTracker(t) {
+    if (!guard() || !confirm('Delete this tracked activity and its reminders? Past logged events will stay in Activity history.')) return;
+    try {
+        // persist a removal marker so built-in and former schedule activities do not reappear
+        await setDoc(doc(trackers,trackerId(t.type)),settingsData({...t,mode:'track',intervalMs:0,times:[],dueAt:0,archived:true,removed:true}));
+        say('trackerStatus','Activity deleted from tracker. History retained.');
+    } catch(e) { say('trackerStatus',friendlyError(e)); }
 }
 async function archiveTracker(t, archived) {
     if (!guard()) return;
     if (archived && !confirm('Hide this activity and its reminders? Its recorded history will remain.')) return;
     try {
-        await setDoc(doc(trackers,trackerId(t.type)),settingsData({...t,archived}));
+        await setDoc(doc(trackers,trackerId(t.type)),settingsData({...t,archived,removed:false}));
         say('trackerStatus', archived ? 'Activity hidden. History retained.' : 'Activity restored.');
     } catch(e) { say('trackerStatus',friendlyError(e)); }
 }
 E('trackerForm').onsubmit = async e => {
     e.preventDefault(); if (!guard()) return;
-    const type = canonical(E('trackerName').value), mode = E('trackerMode').value;
+    const label = E('trackerName').value.trim().replace(/\s+/g,' '), mode = E('trackerMode').value;
+    const key = trackerKey(label);
+    const existing = trackerModel().find(t => trackerKey(t.type) === key || trackerKey(displayName(t)) === key);
+    const type = editingTracker?.type || (existing?.removed ? existing.type : canonical(label));
     const intervalMs = mode === 'interval' ? Number(E('trackerInterval').value)*Number(E('trackerUnit').value) : 0;
     const times = mode === 'fixed' ? [...new Set([...E('trackerTimes').querySelectorAll('input')].map(i => i.value))].sort() : [];
     const dueAt = mode === 'once' ? stamp(E('trackerDue').value) : 0;
-    if (!type || type === otherType || type.length > 160 || (mode === 'interval' && (!Number.isSafeInteger(intervalMs) || intervalMs < 60000 || intervalMs > 31536000000)) || (mode === 'fixed' && (!times.length || times.length > 24 || times.some(t => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))) || (mode === 'once' && (!Number.isSafeInteger(dueAt) || dueAt <= 0))) {
+    if (!label || key === trackerKey(otherType) || label.length > 160 || !type || type.length > 160 || (mode === 'interval' && (!Number.isSafeInteger(intervalMs) || intervalMs < 60000 || intervalMs > 31536000000)) || (mode === 'fixed' && (!times.length || times.length > 24 || times.some(t => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))) || (mode === 'once' && (!Number.isSafeInteger(dueAt) || dueAt <= 0))) {
         say('trackerFormStatus','Check the name, reminder times or interval (1 minute–365 days).'); return;
     }
-    const existing = trackerModel().find(t => trackerKey(t.type) === trackerKey(type));
-    if (!editingTracker && existing) {
-        say('trackerFormStatus', existing.archived ? 'This activity is hidden. Restore it in Hidden activities first.' : 'This activity is already tracked. Use Edit reminder on its card.'); return;
+    if (existing && (!editingTracker ? !existing.removed : trackerKey(existing.type) !== trackerKey(editingTracker.type))) {
+        say('trackerFormStatus', existing.archived && !existing.removed ? 'This activity is hidden. Restore it in Hidden activities first.' : 'That name is already used by an activity. Choose a different name.');
+        return;
+    }
+    if (editingTracker && knownTypes().some(x => trackerKey(x) === key && trackerKey(x) !== trackerKey(type))) {
+        say('trackerFormStatus','That name is already used in activity history. Choose a different name to keep records separate.');
+        return;
     }
     E('trackerSave').disabled = true;
     try {
         const same = editingTracker && editingTracker.mode === mode && editingTracker.intervalMs === intervalMs && editingTracker.dueAt === dueAt && JSON.stringify(editingTracker.times) === JSON.stringify(times);
-        await setDoc(doc(trackers,trackerId(type)), {type,mode,intervalMs,times,dueAt,since:same ? editingTracker.since : Date.now(),archived:false});
-        resetTrackerEditor(); E('trackerEditor').open = false;
+        await setDoc(doc(trackers,trackerId(type)), {type,label,mode,intervalMs,times,dueAt,since:same ? editingTracker.since : Date.now(),archived:false,removed:false});
+        closeTrackerEditor();
         say('trackerStatus','Activity settings saved.');
     } catch(e) { say('trackerFormStatus',friendlyError(e)); }
     finally { E('trackerSave').disabled = false; }
@@ -963,10 +976,10 @@ function showCareError(error) {
 function updateConnection() {
     online = !!user && trackerFresh && eventFresh;
     say('careSync', !user ? 'Sign in for shared records.' : online && navigator.onLine ? 'Shared care records connected' : 'Offline / syncing — records may be stale');
-    E('addTracker').disabled = !online || !navigator.onLine;
+    E('addTracker').disabled = E('logTrackerEvent').disabled = !online || !navigator.onLine;
 }
 function refreshCare() {
-    refreshTypes(); syncLatestWatches(); updateConnection(); renderTracker();
+    refreshTypes(); syncLatestWatches(); updateConnection(); renderTracker(); renderHistory();
 }
 onAuthStateChanged(auth, u => {
     unsubs.forEach(f => f()); unsubs = [];
@@ -977,7 +990,7 @@ onAuthStateChanged(auth, u => {
     planRows = []; trackerRows = []; recent = []; handoffs = []; historyRows = []; monthRows = [];
     E('careError').hidden = true;
     say('trackerStatus',''); say('eventStatus',''); E('handoffText').value = '';
-    resetEvent(); resetTrackerEditor(); E('eventPanel').open = false; E('trackerEditor').open = false;
+    closeEvent(); closeTrackerEditor(); openMenuKey = '';
     refreshTypes(); renderHistory(); renderCalendar(); updateConnection(); renderTracker();
     if (!u) return;
     unsubs.push(onSnapshot(trackers,{includeMetadataChanges:true},s => {
@@ -989,7 +1002,7 @@ onAuthStateChanged(auth, u => {
     unsubs.push(onSnapshot(query(events,orderBy('at','desc'),limit(100)),{includeMetadataChanges:true},s => {
         eventFresh = !s.metadata.fromCache && !s.metadata.hasPendingWrites;
         recent = rows(s); refreshCare();
-    },e => { eventFresh = false; updateConnection(); showCareError(e); renderTracker(); say('eventStatus',friendlyError(e)); }));
+    },e => { eventFresh = false; updateConnection(); showCareError(e); renderTracker(); say('trackerStatus',friendlyError(e)); }));
     unsubs.push(onSnapshot(query(notes,orderBy('at','desc'),limit(30)),s => { handoffs = rows(s); renderHome(); },showCareError));
     watchHistory(); watchMonth();
 });

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
  <head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
   <title>
    Care Companion
   </title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="styles.css?v=4" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="styles.css?v=5" rel="stylesheet"/>
  </head>
  <body>
   <section class="login-card" id="gate">
@@ -21,19 +21,19 @@
     Sign in to your private family care space.
    </p>
    <form id="login">
-    <input aria-label="Family password" autocomplete="current-password" id="password" placeholder="Family password" required type="password">
-    <button class="primary" disabled id="unlock">
+    <input aria-label="Family password" autocomplete="current-password" id="password" placeholder="Family password" required="" type="password"/>
+    <button class="primary" disabled="" id="unlock">
      Open communication app
     </button>
    </form>
    <p id="gateStatus" role="status">
-    Connecting&hellip;
+    Connecting…
    </p>
    <button id="offline" type="button">
     Use alphabet without signing in
    </button>
   </section>
-  <main hidden id="appBody">
+  <main hidden="" id="appBody">
    <header class="app-header">
     <div>
      <span class="eyebrow">
@@ -55,7 +55,7 @@
      Settings
     </button>
    </header>
-   <section class="panel settings-panel" hidden id="settingsPanel">
+   <section class="panel settings-panel" hidden="" id="settingsPanel">
     <div class="section-heading">
      <h2>
       Settings
@@ -69,13 +69,13 @@
     </p>
     <label class="settings-name">
      Your name
-     <input id="careName" maxlength="80" placeholder="Name on this device">
+     <input id="careName" maxlength="80" placeholder="Name on this device"/>
     </label>
     <div class="row">
      <button id="themeToggle" type="button">
       Switch theme
      </button>
-     <button hidden id="logout" type="button">
+     <button hidden="" id="logout" type="button">
       Sign out
      </button>
     </div>
@@ -98,36 +98,21 @@
        Communicate
       </strong>
       <small>
-       Alphabet & needs
-      </small>
-     </button>
-     <button class="quick-action" data-go="Activity log" data-open="eventPanel" type="button">
-      <span aria-hidden="true" class="quick-icon">
-       <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
-        <circle cx="12" cy="12" r="9">
-        </circle>
-        <path d="M12 8v8m-4-4h8">
-        </path>
-       </svg>
-      </span>
-      <strong>
-       Log an event
-      </strong>
-      <small>
-       Record what happened
+       Alphabet &amp; needs
       </small>
      </button>
      <button class="quick-action" data-go="Care tracker" type="button">
       <span aria-hidden="true" class="quick-icon">
        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
-        <path d="M3 12h4l3-7 4 14 3-7h4"></path>
+        <path d="M3 12h4l3-7 4 14 3-7h4">
+        </path>
        </svg>
       </span>
       <strong>
        Care tracker
       </strong>
       <small>
-       Check ongoing care
+       Log events &amp; check ongoing care
       </small>
      </button>
      <button class="quick-action" data-go="Activity log" data-scroll="calendarPanel" type="button">
@@ -154,15 +139,18 @@
        View tracker
       </button>
      </div>
-     <div id="nextCare"></div>
-     <p class="field-help">Optional in-app reminders to check with staff. No background alerts.</p>
+     <div id="nextCare">
+     </div>
+     <p class="field-help">
+      Optional in-app reminders to check with staff. No background alerts.
+     </p>
     </section>
     <details class="panel compact-panel" id="handoffPanel">
      <summary>
       Family handoff notes
      </summary>
      <form id="handoffForm">
-      <textarea id="handoffText" maxlength="1000" placeholder="Leave an update" required></textarea>
+      <textarea id="handoffText" maxlength="1000" placeholder="Leave an update" required=""></textarea>
       <button class="primary">
        Post note
       </button>
@@ -174,61 +162,19 @@
      Sign in for shared care records.
     </p>
    </section>
-   <section class="page activity-page" data-tab="Activity log" hidden>
-    <details class="panel event-panel" id="eventPanel">
-     <summary>
-      + Log an event
-     </summary>
-     <form id="eventForm">
-      <fieldset class="event-choices">
-       <legend>What happened?</legend>
-       <div id="eventChoices" class="event-choice-grid"></div>
-       <label class="event-select" id="moreEventTypes" hidden>More event types
-        <select id="eventType"></select>
-       </label>
-      </fieldset>
-      <label hidden id="customTypeLabel">
-       Custom type
-       <input id="customType" maxlength="160" placeholder="Enter an event name">
-      </label>
-      <label class="pin-choice" id="pinChoice" hidden><input type="checkbox" id="pinTracker"> Also add to Care Tracker</label>
-      <fieldset class="time-choice">
-       <legend>When did it happen?</legend>
-       <div class="row">
-        <label><input type="radio" name="when" value="now" checked> Just now</label>
-        <label><input type="radio" name="when" value="earlier"> Earlier</label>
-       </div>
-      </fieldset>
-      <label id="eventTimeLabel" hidden>
-       Date and time (Eastern)
-       <input id="eventTime" type="datetime-local">
-      </label>
-      <label>
-       Notes
-       <textarea id="eventNote" maxlength="1000" placeholder="Optional details"></textarea>
-      </label>
-      <button class="primary" id="eventSave">
-       Log event
-      </button>
-      <button id="eventCancel" type="button">
-       Cancel
-      </button>
-     </form>
-    </details>
-    <p id="eventStatus" role="status">
-    </p>
+   <section class="page activity-page" data-tab="Activity log" hidden="">
     <div class="panel calendar-panel" id="calendarPanel">
      <h2>
       Activity history
      </h2>
      <div class="row calendar-toolbar">
       <button id="prevMonth">
-       &lsaquo;
+       ‹
       </button>
       <strong id="monthLabel">
       </strong>
       <button id="nextMonth">
-       &rsaquo;
+       ›
       </button>
       <button id="calendarToday">
        Today
@@ -238,18 +184,18 @@
      </div>
      <label class="date-jump">
       Jump to date
-      <input id="historyDay" type="date">
+      <input id="historyDay" type="date"/>
      </label>
     </div>
     <div class="panel history-panel">
      <h2 id="historyHeading">
       Recorded events
      </h2>
-     <p class="filter-summary" hidden id="filterSummary">
+     <p class="filter-summary" hidden="" id="filterSummary">
      </p>
      <details class="panel filter-panel" id="historyFilters">
       <summary>
-       Filters & export
+       Filters &amp; export
       </summary>
       <label>
        View
@@ -262,14 +208,14 @@
         </option>
        </select>
       </label>
-      <div hidden id="rangeFields">
+      <div hidden="" id="rangeFields">
        <label>
         From
-        <input id="rangeStart" type="date">
+        <input id="rangeStart" type="date"/>
        </label>
        <label>
         Through
-        <input id="rangeEnd" type="date">
+        <input id="rangeEnd" type="date"/>
        </label>
       </div>
       <label>
@@ -279,7 +225,7 @@
       </label>
       <label>
        Search notes, type or family member
-       <input id="historySearch">
+       <input id="historySearch"/>
       </label>
       <label>
        Order
@@ -305,74 +251,43 @@
      </div>
     </div>
    </section>
-   <section class="page tracker-page" data-tab="Care tracker" hidden>
+   <section class="page tracker-page" data-tab="Care tracker" hidden="">
     <div class="section-heading tracker-heading">
      <div>
-      <h2 class="page-title">Care tracker</h2>
-      <p>See when care last happened and record it in one step.</p>
+      <h2 class="page-title">
+       Care tracker
+      </h2>
+      <p>
+       Record care activities and see when they last happened.
+      </p>
      </div>
-     <button class="primary" id="addTracker" type="button">+ Add activity</button>
+     <div class="tracker-top-actions">
+      <button class="primary" id="logTrackerEvent" type="button">
+       + Log an event
+      </button>
+      <button id="addTracker" type="button">
+       + Add activity
+      </button>
+     </div>
     </div>
-    <div class="error-notice" hidden id="careError" role="status"></div>
-    <p class="sync-status" id="trackerStatus" role="status"></p>
-    <div id="trackerList" class="tracker-grid"></div>
-    <details class="panel compact-panel" id="trackerEditor">
-     <summary>Add or edit a tracked activity</summary>
-     <form id="trackerForm">
-      <label>Activity name
-       <input id="trackerName" maxlength="160" placeholder="e.g. Oral care" required>
-      </label>
-      <label>How would you like to track it?
-       <select id="trackerMode">
-        <option value="track">Track only (no reminder)</option>
-        <option value="interval">Remind me after the last occurrence</option>
-        <option value="fixed">Remind me at specific times each day</option>
-        <option value="once">One-time reminder</option>
-       </select>
-      </label>
-      <div id="trackerIntervalFields" hidden>
-       <label>Check again after</label>
-       <div class="row interval-input">
-        <input id="trackerInterval" aria-label="Reminder interval" type="number" min="1" max="525600" step="1" value="2">
-        <select id="trackerUnit" aria-label="Interval unit">
-         <option value="60000">Minutes</option>
-         <option value="3600000" selected>Hours</option>
-         <option value="86400000">Days</option>
-        </select>
-       </div>
-       <p class="field-help">Calculated from the latest recorded event, even if it was entered later.</p>
-      </div>
-      <div id="trackerFixedFields" hidden>
-       <label>Daily reminder times (Eastern)</label>
-       <div id="trackerTimes"></div>
-       <button id="trackerAddTime" type="button">+ Add time</button>
-       <p class="field-help">A new record after a reminder clears that reminder. The app does not assume care happened at a scheduled time.</p>
-      </div>
-      <div id="trackerOnceFields" hidden>
-       <label>Reminder date and time (Eastern)
-        <input id="trackerDue" type="datetime-local">
-       </label>
-      </div>
-      <p class="field-help">Reminders are family check-ins, not medical instructions. Confirm all care and medication timing with staff. No alerts when the app is closed.</p>
-      <div class="row">
-       <button class="primary" id="trackerSave">Save activity</button>
-       <button id="trackerCancel" type="button">Cancel</button>
-      </div>
-      <p id="trackerFormStatus" role="status"></p>
-     </form>
-    </details>
+    <div class="error-notice" hidden="" id="careError" role="status">
+    </div>
+    <p class="sync-status" id="trackerStatus" role="status">
+    </p>
+    <div class="tracker-grid" id="trackerList">
+    </div>
     <details class="panel compact-panel" id="archivedPanel">
-     <summary>Hidden activities</summary>
-     <p>Restore an activity to the tracker. Its history is always kept.</p>
-     <div id="archivedList"></div>
-    </details>
-    <details class="panel compact-panel" id="legacyPanel" hidden>
-     <summary>Previous schedule (reference only)</summary>
-     <p>Names from the previous scheduler are included in the tracker. Old schedule settings are preserved here, but are no longer active. Use Edit reminder on the tracker to set a new family reminder if needed. Old completion timestamps are not converted into history entries.</p>
-     <div id="legacyList"></div>
+     <summary>
+      Hidden activities
+     </summary>
+     <p>
+      Restore an activity to the tracker. Past records are kept.
+     </p>
+     <div id="archivedList">
+     </div>
     </details>
    </section>
-   <section class="panel communicate-panel alphabet-panel" data-tab="Communicate" hidden>
+   <section class="panel communicate-panel alphabet-panel" data-tab="Communicate" hidden="">
     <div class="groupHead">
      <h2>
       Grouped alphabet
@@ -527,11 +442,11 @@
      If tapping letters does not work, open this page in a JavaScript-enabled browser rather than a file preview.
     </p>
    </section>
-   <section class="panel communicate-panel" data-tab="Communicate" hidden>
+   <section class="panel communicate-panel" data-tab="Communicate" hidden="">
     <h2>
      Message
     </h2>
-    <textarea aria-label="Patient message" autocorrect="off" id="msg" placeholder="Start selecting letters&hellip;" spellcheck="false"></textarea>
+    <textarea aria-label="Patient message" autocorrect="off" id="msg" placeholder="Start selecting letters…" spellcheck="false"></textarea>
     <div class="row">
      <button id="space">
       Space
@@ -560,20 +475,20 @@
      Select only after a confirmed yes. Suggestions never replace text automatically.
     </div>
    </section>
-   <section class="panel communicate-panel" data-tab="Communicate" hidden>
+   <section class="panel communicate-panel" data-tab="Communicate" hidden="">
     <h2>
      Shared recurring needs
     </h2>
     <p>
      Read these aloud and confirm with the patient. This list is not a treatment record.
     </p>
-    <button hidden id="showLogin" type="button">
+    <button hidden="" id="showLogin" type="button">
      Connect shared lists
     </button>
     <p id="sync" role="status">
-     Connecting to shared list&hellip;
+     Connecting to shared list…
     </p>
-    <div hidden id="shared">
+    <div hidden="" id="shared">
      <div id="items">
      </div>
      <form id="add">
@@ -595,7 +510,7 @@
        </select>
       </label>
       <div class="row">
-       <input id="newitem" maxlength="160" placeholder="Add a recurring need&hellip;" required>
+       <input id="newitem" maxlength="160" placeholder="Add a recurring need…" required=""/>
        <button class="primary">
         Add item
        </button>
@@ -603,7 +518,7 @@
      </form>
     </div>
    </section>
-   <section class="panel communicate-panel" data-tab="Communicate" hidden>
+   <section class="panel communicate-panel" data-tab="Communicate" hidden="">
     <h2>
      Shared personal vocabulary
     </h2>
@@ -614,8 +529,8 @@
      Sign in to load shared words.
     </p>
     <form class="row" id="addword">
-     <input disabled id="newword" maxlength="160" placeholder="Add a word or name" required>
-     <button disabled>
+     <input disabled="" id="newword" maxlength="160" placeholder="Add a word or name" required=""/>
+     <button disabled="">
       Add word
      </button>
     </form>
@@ -663,21 +578,141 @@
     </button>
     <button data-go="Care tracker" type="button">
      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
-      <path d="M3 12h4l3-7 4 14 3-7h4"></path>
+      <path d="M3 12h4l3-7 4 14 3-7h4">
+      </path>
      </svg>
      <span>
       Care tracker
      </span>
     </button>
    </nav>
+   <dialog aria-labelledby="eventTitle" class="care-dialog" id="eventPanel">
+    <h2 id="eventTitle">
+     Log an event
+    </h2>
+    <form id="eventForm">
+     <label id="eventTypeLabel">
+      Activity
+      <select id="eventType">
+      </select>
+     </label>
+     <label hidden="" id="customTypeLabel">
+      Event name
+      <input id="customType" maxlength="160" placeholder="Enter an event name"/>
+     </label>
+     <label>
+      Date and time (Eastern)
+      <input id="eventTime" required="" type="datetime-local"/>
+     </label>
+     <label>
+      Notes (optional)
+      <textarea id="eventNote" maxlength="1000" placeholder="Optional details"></textarea>
+     </label>
+     <p id="eventStatus" role="status">
+     </p>
+     <div class="row dialog-actions">
+      <button class="primary" id="eventSave">
+       Log event
+      </button>
+      <button id="eventCancel" type="button">
+       Cancel
+      </button>
+     </div>
+    </form>
+   </dialog>
+   <dialog aria-labelledby="trackerEditorTitle" class="care-dialog" id="trackerEditor">
+    <h2 id="trackerEditorTitle">
+     Add activity
+    </h2>
+    <form id="trackerForm">
+     <label>
+      Activity name
+      <input id="trackerName" maxlength="160" placeholder="e.g. Oral care" required=""/>
+      <small class="field-help" hidden="" id="renameHelp">
+       Renaming changes the display name without losing past records.
+      </small>
+     </label>
+     <label>
+      How would you like to track it?
+      <select id="trackerMode">
+       <option value="track">
+        Track only (no reminder)
+       </option>
+       <option value="interval">
+        Remind me after the last occurrence
+       </option>
+       <option value="fixed">
+        Remind me at specific times each day
+       </option>
+       <option value="once">
+        One-time reminder
+       </option>
+      </select>
+     </label>
+     <div hidden="" id="trackerIntervalFields">
+      <label>
+       Check again after
+      </label>
+      <div class="row interval-input">
+       <input aria-label="Reminder interval" id="trackerInterval" max="525600" min="1" step="1" type="number" value="2"/>
+       <select aria-label="Interval unit" id="trackerUnit">
+        <option value="60000">
+         Minutes
+        </option>
+        <option selected="" value="3600000">
+         Hours
+        </option>
+        <option value="86400000">
+         Days
+        </option>
+       </select>
+      </div>
+      <p class="field-help">
+       Calculated from the latest recorded event, even if it was entered later.
+      </p>
+     </div>
+     <div hidden="" id="trackerFixedFields">
+      <label>
+       Daily reminder times (Eastern)
+      </label>
+      <div id="trackerTimes">
+      </div>
+      <button id="trackerAddTime" type="button">
+       + Add time
+      </button>
+      <p class="field-help">
+       A new record after a reminder clears that reminder. The app does not assume care happened at a scheduled time.
+      </p>
+     </div>
+     <div hidden="" id="trackerOnceFields">
+      <label>
+       Reminder date and time (Eastern)
+       <input id="trackerDue" type="datetime-local"/>
+      </label>
+     </div>
+     <p class="field-help">
+      Reminders are family check-ins, not medical instructions. Confirm all care and medication timing with staff. No alerts when the app is closed.
+     </p>
+     <div class="row">
+      <button class="primary" id="trackerSave">
+       Save activity
+      </button>
+      <button id="trackerCancel" type="button">
+       Cancel
+      </button>
+     </div>
+     <p id="trackerFormStatus" role="status">
+     </p>
+    </form>
+   </dialog>
   </main>
-  <script defer src="dictionary.js?v=4">
+  <script defer="" src="dictionary.js?v=5">
   </script>
-  <script defer src="communication.js?v=4">
+  <script defer="" src="communication.js?v=5">
   </script>
-  <script defer src="ui.js?v=4">
+  <script defer="" src="ui.js?v=5">
   </script>
-  <script defer src="app.js?v=4" type="module">
+  <script defer="" src="app.js?v=5" type="module">
   </script>
  </body>
 </html>
